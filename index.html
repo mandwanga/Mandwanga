@@ -59,6 +59,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #d
 .receipt th{background:#071A0B;color:#fff}
 .sig-box{border-top:2px dashed #071A0B;margin-top:14px;padding-top:10px;text-align:left}
 .sig-line{border-bottom:1px solid #000;height:30px;margin:10px 0}
+.report-item{background:#E8F5E9;border-left:5px solid #00C853;padding:12px;border-radius:12px;margin:8px 0}
+.report-item.need{background:#FFF3E0;border-left-color:#FF9800}
+.report-item.money{background:#E3F2FD;border-left-color:#4285F4}
+.report-item.urgent{background:#FFEBEE;border-left-color:#FF3B30}
 </style>
 </head>
 <body>
@@ -109,6 +113,44 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #d
 <div class="card" style="text-align:center"><h2 id="dashTitle">DASHBOARD</h2><p id="dashInfo"></p><p id="dashPerm" style="background:#EEF2EE;padding:10px;border-radius:10px;font-size:12px"></p><button onclick="goBack()" class="btn y">RUDI NYUMA</button><button onclick="logout()" class="btn r">TOKA</button></div>
 <div class="card" style="border:3px solid #00C853"><h3>☁️ CLOUD SYNC - VIFAA VYOTE</h3><p id="cloudStatus">⏳ Inajiunganisha...</p><button onclick="forceSync()" class="btn g">🔄 SYNC SASA - TUMA KWA VIFAA VYOTE</button></div>
 <div class="card"><h3>🔔 NOTIFICATION ZANGU</h3><button onclick="openNotif()" class="btn y">FUNGUA NOTIFICATION (<span id="notifDashCount">0</span>)</button></div>
+
+<!-- RIPOTI - TUMA KWA MMILIKI / STORE MANAGER / CASHIER / WAFANYAKAZI -->
+<div class="card" style="border:3px solid #7C4DFF" id="reportSection">
+<h3>📋 TUMA RIPOTI - KWA MMILIKI / STORE MANAGER / CASHIER / WAFANYAKAZI</h3>
+<p id="reportHint" style="font-size:12px;background:#EEF2EE;padding:8px;border-radius:10px"></p>
+<label>Tuma Ripoti Kwa Nani?</label>
+<select id="repTo">
+<option value="MMILIKI">👑 MMILIKI - Fadhili Luambano</option>
+<option value="STORE MANAGER">🏪 STORE MANAGER - Mzigo Dukani</option>
+<option value="CASHIER">💰 CASHIER - Pesa</option>
+<option value="MUUZAJI">🛒 MUUZAJI</option>
+<option value="MANAGER">📊 MANAGER</option>
+<option value="WAFANYAKAZI WOTE">👥 WAFANYAKAZI WOTE</option>
+</select>
+<label>Aina ya Ripoti</label>
+<select id="repType" onchange="onRepType()">
+<option value="MAUZO">📊 RIPOTI YA MAUZO - Nimeuza Leo</option>
+<option value="HITAJI MZIGO">📦 HITAJI MZIGO DUKANI - Mzigo Unaisha</option>
+<option value="PESA">💰 RIPOTI YA PESA - Pesa Nimepokea</option>
+<option value="TATIZO">⚠️ TATIZO / DHARURA</option>
+<option value="MAAGIZO">📢 MAAGIZO KWA WAFANYAKAZI - Mmiliki Tu</option>
+<option value="MENGINEYO">📝 MENGINEYO</option>
+</select>
+<input id="repTitle" placeholder="Kichwa cha Ripoti - Mfano: Mauzo ya Leo 18/12/2026">
+<textarea id="repMsg" rows="4" placeholder="Andika ripoti yako hapa... Mfano: Leo nimeuza MPUNGA Debe 5 = 325,000. Mzigo wa MAHARAGE unaisha, naomba uletwe..."></textarea>
+<input id="repAmount" type="number" placeholder="Kiasi cha Pesa - kama ni ripoti ya pesa / mauzo (hiari)">
+<button onclick="sendReport()" class="btn p">📤 TUMA RIPOTI SASA</button>
+<div id="repMsgOut"></div>
+<div style="display:flex;gap:8px">
+<button onclick="fillReportSales()" class="btn y">📊 JAZA MAUZO YA LEO KIOTOMATIKI</button>
+<button onclick="fillReportNeed()" class="btn" style="background:#FF9800;color:#fff">📦 JAZA HITAJI MZIGO</button>
+</div>
+<h4>📥 RIPOTI NILIZOPOKEA</h4>
+<div id="repInbox"></div>
+<h4>📤 RIPOTI NILIZOTUMA</h4>
+<div id="repOutbox"></div>
+</div>
+
 <div id="dashSalesExpenses" class="hidden">
 <div class="card" style="border:3px solid #00C853;background:#071A0B;color:#fff"><h3>📊 DASHBOARD YA MAUZO NA MATUMIZI - MMILIKI TU</h3>
 <div class="grid" style="padding:0"><div class="stat-box green"><small>MAUZO LEO</small><div class="big" id="saleToday">TZS 0</div></div><div class="stat-box red"><small>MATUMIZI LEO</small><div class="big" id="expToday">TZS 0</div></div><div class="stat-box blue"><small>FAIDA LEO</small><div class="big" id="profitToday">TZS 0</div></div><div class="stat-box orange"><small>ODA LEO</small><div class="big" id="orderToday">0</div></div></div>
@@ -119,7 +161,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #d
 <div id="dashRecords" class="hidden">
 <div class="card" style="border:3px solid #7C4DFF"><h3>📅📂 DASHBOARD YA RECORDS + CALENDAR - MMILIKI TU</h3><label>📅 Chagua Tarehe:</label><input type="date" id="recordDate" onchange="renderRecords()"><div style="display:flex;gap:8px"><button onclick="setRecordDateToday()" class="btn y">LEO</button><button onclick="setRecordDateYesterday()" class="btn" style="background:#fff">JANA</button><button onclick="showAllRecords()" class="btn p">ONYESHA ZOTE</button></div><div id="recordSummary" style="background:#EEF2EE;padding:12px;border-radius:12px;margin:10px 0;font-weight:900"></div><h4>🧾 Oda za Siku Hiyo</h4><div id="recordOrders"></div><h4>💸 Matumizi ya Siku Hiyo</h4><div id="recordExpenses"></div><h4>👥 Wafanyakazi Waliosajiliwa Siku Hiyo</h4><div id="recordEmployees"></div><h4>👋 Wateja Waliojiunga Siku Hiyo</h4><div id="recordCustomers"></div><button onclick="window.print()" class="btn g">🖨️ CHAPISHA RECORDS HIZI</button></div>
 </div>
-<div class="card"><h3>ODA ZOTE - MFANYAKAZI / MMILIKI TU - WEKA SAHIHI KWANZA</h3><p style="font-size:12px">Mteja haoni hapa. Oda ikija, mfanyakazi aweke sahihi, ndipo apakue risiti na kuituma WhatsApp kwa mteja.</p><div id="allOrdersForStaff"></div></div>
+<div class="card"><h3>ODA ZOTE - MFANYAKAZI / MMILIKI TU - WEKA SAHIHI KWANZA</h3><p style="font-size:12px">Mteja haoni hapa. Oda ikija, mfanyakazi aweke sahihi yake ya kielektroniki, ndipo apakue risiti na kuituma WhatsApp.</p><div id="allOrdersForStaff"></div></div>
 <div id="ownerSalesOnly" style="display:none"><div class="card" style="background:#111;color:#fff"><h3>MAUZO - MMILIKI TU</h3><div class="big" id="oToday">TZS 0</div></div></div>
 <div id="dashOwner" class="hidden">
 <div class="qrbox" style="border:3px solid #FFC107"><h3>QR CODE - SCAN → LOGIN MOJA KWA MOJA</h3><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmandwanga.github.io%2FMandwanga%2F%3Fpage%3Dlogin"><p>Scan hapa → Unaingia Login moja kwa moja</p><button onclick="window.print()" class="btn g">CHAPISHA QR CODE</button></div>
@@ -132,14 +174,25 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #d
 <div class="card" style="border:3px solid #00C853"><h3>➕ ONGEZA BIDHAA MPYA - MMILIKI TU</h3><input id="bpN" placeholder="Jina la Bidhaa"><input id="bpP" type="number" placeholder="Bei"><select id="bpBiz"><option value="2">🌾 KILIMO</option><option value="3">🐄 MIFUGO</option><option value="6">🍲 VYAKULA</option><option value="10">👕 NGUO</option><option value="5">🥚 MAYAI</option><option value="1">🧼 PURE SOAP</option></select><input id="bpQ" type="number" placeholder="Idadi"><select id="bpUnit"><option value="Debe">Debe</option><option value="Gunia">Gunia</option><option value="Kilo">Kilo</option><option value="Piece">Piece</option><option value="Trei">Trei</option><option value="Lita">Lita</option><option value="Pakti">Pakti</option><option value="Sahani">Sahani</option></select><p><b>1️⃣ Gallery:</b></p><input type="file" id="bpFile" accept="image/*" onchange="previewNewProdImg(this)"><p><b>2️⃣ Google:</b></p><button onclick="openGoogleImages(document.getElementById('bpN').value || 'Ngombe')" class="btn b">🌐 FUNGUA GOOGLE - TAFUTA PICHA</button><input id="bpGoogleUrl" placeholder="Paste hapa link uliyo-copy kutoka Google..."><button onclick="previewNewProdFromGoogle()" class="btn" style="background:#4285F4;color:#fff">🌐 TUMIA PICHA HII KUTOKA GOOGLE</button><img id="bpPrevImg" style="width:100%;height:200px;object-fit:contain;display:none;margin:8px 0;border-radius:12px;background:#fff"><button onclick="addProd2()" class="btn g">✅ ONGEZA BIDHAA - IONEKANE SASA</button><div id="bpMsg"></div></div>
 <div class="card"><h3>LOGO - MMILIKI TU - profile.jpg</h3><img src="https://mandwanga.github.io/Mandwanga/profile.jpg" onerror="this.onerror=null;this.src='mifugo.jpg'" style="width:160px;height:100px;object-fit:contain;background:#fff;border-radius:12px"><input type="file" id="logoFile" accept="image/*" onchange="previewLogo(this)"><img id="logoNewImg" style="width:160px;height:100px;object-fit:contain;display:none;margin:10px auto;background:#fff"><button onclick="saveLogo()" class="btn g">HIFADHI LOGO MPYA</button></div>
 </div><div id="dashSeller" class="hidden"><div class="card"><h3>DASHBOARD YA MUUZAJI</h3><button onclick="show('shop')" class="btn g">UZA SASA</button></div></div><div id="dashCust" class="hidden"><div class="card"><h3>DASHBOARD YA MTEJA</h3><p id="custWelcome"></p><button onclick="show('shop')" class="btn g">NUNUA TENA</button></div></div></div>
+<div id="sigModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.85);padding:16px;overflow:auto">
+<div class="card" style="max-width:480px;margin:20px auto">
+<h3>✍️ WEKA SAHIHI YAKO YA KIELEKTRONIKI</h3>
+<p id="sigModalInfo" style="background:#FFF8E1;padding:10px;border-radius:10px"></p>
+<p>Andika sahihi yako hapa chini kwa kidole / mouse:</p>
+<canvas id="sigCanvas" width="400" height="180" style="width:100%;height:180px;border:3px solid #071A0B;border-radius:12px;background:#fff;touch-action:none"></canvas>
+<div style="display:flex;gap:8px"><button onclick="clearSigPad()" class="btn" style="background:#FFC107">🧹 FUTA - ANDIKA TENA</button><button onclick="closeSigModal()" class="btn r">GHAIRI</button></div>
+<button onclick="saveSigPad()" class="btn g">✅ HIFADHI SAHIHI HII - WEKA KWENYE RISITI</button>
+<p style="font-size:12px">Sahihi hii itaonekana kwenye risiti ya mteja huyu.</p>
+</div>
+</div>
 <div class="bot"><button onclick="show('home')">Nyumbani</button><button onclick="show('shop')">Duka</button><button onclick="show('cart')">Kikapu</button><button onclick="show('dash')">Dashboard</button><button onclick="show('login')">Ingia</button></div>
 <script>
 function el(id){return document.getElementById(id)}
 var FIREBASE_CONFIG={apiKey:"AIzaSyAWKBEWUiJ1YmhSbIKnoC_I25eXuiwS-hw",authDomain:"mandwangabusinesshub-66ed6.firebaseapp.com",databaseURL:"https://mandwangabusinesshub-66ed6-default-rtdb.firebaseio.com",projectId:"mandwangabusinesshub-66ed6",storageBucket:"mandwangabusinesshub-66ed6.firebasestorage.app",messagingSenderId:"1043111773185",appId:"1:1043111773185:web:720b341b6290c03b63ec00",measurementId:"G-X1JDPY9BDN"};
 var cloudDB=null,cloudReady=false,isSyncingFromCloud=false;
-function initCloud(){var pill=el('syncPill'),splashSt=el('syncStatusSplash'),info=el('syncInfo'),cSt=el('cloudStatus');try{firebase.initializeApp(FIREBASE_CONFIG);cloudDB=firebase.database();cloudReady=true;if(pill){pill.textContent='☁️ CLOUD IMEWASHWA';pill.className='sync-pill'}if(splashSt)splashSt.textContent='☁️ Cloud imewashwa - Data inaonekana vifaa vyote';if(info)info.textContent='☁️ Cloud imewashwa - Ukiongeza bidhaa hapa, itaonekana kwenye simu nyingine na computer.';if(cSt)cSt.textContent='✅ Cloud imewashwa - Vifaa vyote vinaona kitu kimoja';cloudDB.ref('mandwanga_data').on('value',function(snapshot){var d=snapshot.val();if(!d)return;if(d.updatedAt&&d.updatedAt<=window._lastCloudSave)return;isSyncingFromCloud=true;if(d.businesses)businesses=d.businesses;if(d.employees)employees=d.employees;if(d.customers)customers=d.customers;if(d.allSales)allSales=d.allSales;if(d.expenses)expenses=d.expenses;if(d.payMethods&&d.payMethods.length)payMethods=d.payMethods;if(d.gallery&&d.gallery.length)gallery=d.gallery;if(d.notifications)notifications=d.notifications;saveLocalOnly();refreshAllViews();updateNotifBadge();if(el('s-dash')&&!el('s-dash').classList.contains('hidden')&&cur)renderDash();isSyncingFromCloud=false;});}catch(e){if(pill){pill.textContent='⚠️ CLOUD IMEFELI';pill.className='sync-pill sync-off'}if(cSt)cSt.textContent='⚠️ Cloud imefeli: '+e.message;}}
+function initCloud(){var pill=el('syncPill'),splashSt=el('syncStatusSplash'),info=el('syncInfo'),cSt=el('cloudStatus');try{firebase.initializeApp(FIREBASE_CONFIG);cloudDB=firebase.database();cloudReady=true;if(pill){pill.textContent='☁️ CLOUD IMEWASHWA';pill.className='sync-pill'}if(splashSt)splashSt.textContent='☁️ Cloud imewashwa - Data inaonekana vifaa vyote';if(info)info.textContent='☁️ Cloud imewashwa - Ukiongeza bidhaa hapa, itaonekana kwenye simu nyingine na computer.';if(cSt)cSt.textContent='✅ Cloud imewashwa - Vifaa vyote vinaona kitu kimoja';cloudDB.ref('mandwanga_data').on('value',function(snapshot){var d=snapshot.val();if(!d)return;if(d.updatedAt&&d.updatedAt<=window._lastCloudSave)return;isSyncingFromCloud=true;if(d.businesses)businesses=d.businesses;if(d.employees)employees=d.employees;if(d.customers)customers=d.customers;if(d.allSales)allSales=d.allSales;if(d.expenses)expenses=d.expenses;if(d.payMethods&&d.payMethods.length)payMethods=d.payMethods;if(d.gallery&&d.gallery.length)gallery=d.gallery;if(d.notifications)notifications=d.notifications;if(d.reports)reports=d.reports;saveLocalOnly();refreshAllViews();updateNotifBadge();if(el('s-dash')&&!el('s-dash').classList.contains('hidden')&&cur)renderDash();isSyncingFromCloud=false;});}catch(e){if(pill){pill.textContent='⚠️ CLOUD IMEFELI';pill.className='sync-pill sync-off'}if(cSt)cSt.textContent='⚠️ Cloud imefeli: '+e.message;}}
 function forceSync(){if(!cloudReady){alert('Cloud bado haijawashwa');return}saveToCloud();alert('✅ Imetumwa kwenye Cloud!');}
-function saveToCloud(){if(!cloudReady||isSyncingFromCloud)return;var data={businesses:businesses,employees:employees,customers:customers,allSales:allSales,expenses:expenses,payMethods:payMethods,gallery:gallery,notifications:notifications,updatedAt:Date.now()};window._lastCloudSave=data.updatedAt;try{cloudDB.ref('mandwanga_data').set(data);}catch(e){}}
+function saveToCloud(){if(!cloudReady||isSyncingFromCloud)return;var data={businesses:businesses,employees:employees,customers:customers,allSales:allSales,expenses:expenses,payMethods:payMethods,gallery:gallery,notifications:notifications,reports:reports,updatedAt:Date.now()};window._lastCloudSave=data.updatedAt;try{cloudDB.ref('mandwanga_data').set(data);}catch(e){}}
 function np(p){return (p||'').toString().replace(/[^0-9]/g,'').replace(/^255/,'0')}
 function tStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fmt(a){return 'TZS '+Math.round(a||0).toLocaleString()}
@@ -149,7 +202,7 @@ var TZ={'Arusha':['Arusha','Arumeru','Karatu','Longido','Monduli','Ngorongoro'],
 var WD={'Songea':['Bomba','Majengo','Songea Mjini','Mshangano','Ruvuma','Tanga'],'Mbozi':['Mlowo','Vwawa','Igamba','Halungu','Iyula','Nanyala'],'Mbeya':['Iyunga','Uyole','Sisimba','Ilomba','Ilemi'],'Arusha':['Sokon','Kaloleni','Levolosi','Sombetini','Themi'],'Ilala':['Ilala','Kariakoo','Gongo la Mboto','Buguruni','Tabata'],'Kinondoni':['Kawe','Mbezi','Kunduchi','Mikocheni','Mwananyamala'],'Temeke':['Temeke','Mbagala','Kigamboni','Azimio','Tandika'],'Dodoma':['Dodoma Mjini','Chamwino','Kikuyu','Miyuji','Nkuhungu'],'Moshi':['Moshi Mjini','Rau','Majengo','Kiboroloni','Pasua'],'Musoma':['Musoma Mjini','Mukendo','Nyasho','Kigera'],'Mwanza':['Nyamagana','Ilemela','Pamba','Mkolani'],'Morogoro':['Morogoro Mjini','Kingolwira','Kihonda','Mlimani'],'Tanga':['Tanga Mjini','Chumbageni','Duga','Mabawa']};
 function getW(d){if(WD[d]&&WD[d].length)return WD[d];return ['Kata Kuu','Mjini','Vijijini','Kati'];}
 function getStaffInfo(){if(!cur)return {name:'MTEJA',phone:'-',officeId:'-',role:'MTEJA'};var emp=null;employees.forEach(function(e){if(e.name===cur.n)emp=e});if(emp)return {name:emp.name,phone:emp.phone,officeId:emp.officeId||emp.id||'-',role:emp.role};return {name:cur.n,phone:cur.ph||'-',officeId:'-',role:role||'MTEJA'};}
-var notifications=[],currentCat=2,_tempNewProdImg='',expenses=[];
+var notifications=[],currentCat=2,_tempNewProdImg='',expenses=[],reports=[];
 function playNotifSound(){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(0.3,ctx.currentTime);o.start();o.stop(ctx.currentTime+0.3);}catch(e){}if(navigator.vibrate){navigator.vibrate([200,100,200])}}
 function addNotif(title,msg,type){var n={title:title,msg:msg,type:type||'info',time:new Date().toLocaleString('sw-TZ'),read:false};notifications.unshift(n);if(notifications.length>50)notifications.pop();saveAuto();updateNotifBadge();if(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER'){playNotifSound();}}
 function updateNotifBadge(){var unread=0;notifications.forEach(function(n){if(!n.read)unread++});var c=el('notifCount');if(c){c.textContent=unread;c.style.display=unread>0?'flex':'none'}var d=el('notifDashCount');if(d)d.textContent=unread;var btn=el('notifBtn');if(btn)btn.style.display=(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')?'inline-block':'none';var hint=el('ownerHint');if(hint)hint.style.display=(role==='MMILIKI')?'block':'none';var chint=el('catOwnerHint');if(chint)chint.style.display=(role==='MMILIKI')?'block':'none';}
@@ -198,7 +251,7 @@ function show(x){if(histArr[histArr.length-1]!==x){histArr.push(x);if(histArr.le
 function prodCardEl(p){var d=document.createElement('div');d.className='prod';var img=document.createElement('img');img.src=p.img;img.onerror=function(){fixImg(this)};d.appendChild(img);var body=document.createElement('div');body.className='prod-body';var b=document.createElement('b');b.textContent=p.n;body.appendChild(b);body.appendChild(document.createElement('br'));body.appendChild(document.createTextNode(fmt(p.p)+' / '+p.unit));body.appendChild(document.createElement('br'));var small=document.createElement('small');small.textContent='Zipo: '+p.q;body.appendChild(small);body.appendChild(document.createElement('br'));var btn=document.createElement('button');btn.className='btn g';btn.textContent='ONGEZA KIKAPU - WEKA ODA';btn.setAttribute('data-n',p.n);btn.onclick=function(){addToCart(this.getAttribute('data-n'))};body.appendChild(btn);if(role==='MMILIKI'){var up=document.createElement('div');up.className='upload-mini';var lbl=document.createElement('b');lbl.textContent='📸 MMILIKI TU - BADILISHA PICHA';up.appendChild(lbl);up.appendChild(document.createElement('br'));var h1=document.createElement('div');h1.style.background='#00C853';h1.style.color='#fff';h1.style.padding='6px';h1.style.borderRadius='8px';h1.style.marginTop='8px';h1.style.fontWeight='900';h1.style.fontSize='12px';h1.textContent='1️⃣ KUTOKA GALLERY';up.appendChild(h1);var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=function(){previewProdImg(this,p.n)};up.appendChild(inp);var upBtn=document.createElement('button');upBtn.className='btn';upBtn.style.background='#00C853';upBtn.textContent='📁 CHAGUA KUTOKA GALLERY';upBtn.onclick=function(){inp.click()};up.appendChild(upBtn);var h2=document.createElement('div');h2.style.background='#4285F4';h2.style.color='#fff';h2.style.padding='6px';h2.style.borderRadius='8px';h2.style.marginTop='10px';h2.style.fontWeight='900';h2.style.fontSize='12px';h2.textContent='2️⃣ KUTOKA GOOGLE';up.appendChild(h2);var gOpen=document.createElement('button');gOpen.className='btn';gOpen.style.background='#4285F4';gOpen.textContent='🌐 FUNGUA GOOGLE - TAFUTA PICHA';gOpen.onclick=function(){openGoogleImages(p.n)};up.appendChild(gOpen);var googleInput=document.createElement('input');googleInput.type='text';googleInput.placeholder='Paste hapa link uliyo-copy Google...';googleInput.style.marginTop='6px';up.appendChild(googleInput);var googleBtn=document.createElement('button');googleBtn.className='btn';googleBtn.style.background='#4285F4';googleBtn.textContent='🌐 WEKA PICHA KUTOKA GOOGLE';googleBtn.onclick=function(){var url=googleInput.value.trim();if(!url){alert('Kwanza fungua Google, copy link, paste hapa');return}addImageFromGoogle(p.n,url);googleInput.value='';};up.appendChild(googleBtn);body.appendChild(up);}d.appendChild(body);return d;}
 function previewProdImg(input,prodName){if(role!=='MMILIKI'){alert('Mmiliki tu');input.value='';return}var f=input.files[0];if(!f)return;compressImage(f,function(compressed){businesses.forEach(function(b){b.prods.forEach(function(p){if(p.n===prodName){p.img=compressed}})});refreshAllViews();renderOwnerProdUploadList();saveAuto();alert('✅ Picha ya '+prodName+' Imebadilika!');},1000,0.8);}
 function renderOwnerProdUploadList(){var wrap=el('ownerProdUploadList');if(!wrap)return;wrap.innerHTML='';businesses.forEach(function(b){var head=document.createElement('h4');head.textContent=(b.id===2?'🌾 ':b.id===3?'🐄 ':'🍲 ')+b.name;wrap.appendChild(head);b.prods.forEach(function(p){var row=document.createElement('div');row.className='owner-upload-row';var im=document.createElement('img');im.src=p.img;im.onerror=function(){fixImg(this)};row.appendChild(im);var mid=document.createElement('div');mid.style.flex='1';var bb=document.createElement('b');bb.textContent=p.n;mid.appendChild(bb);mid.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent=fmt(p.p)+' - Zipo '+p.q;mid.appendChild(sm);row.appendChild(mid);var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';inp.onchange=function(){previewProdImg(this,p.n)};var btn=document.createElement('button');btn.className='btn';btn.style.width='auto';btn.style.padding='10px';btn.style.background='#00C853';btn.style.color='#fff';btn.style.fontSize='11px';btn.textContent='📁 GALLERY';btn.onclick=function(){inp.click()};row.appendChild(inp);row.appendChild(btn);var gBtn=document.createElement('button');gBtn.className='btn';gBtn.style.width='auto';gBtn.style.padding='10px';gBtn.style.background='#4285F4';gBtn.style.color='#fff';gBtn.style.fontSize='11px';gBtn.style.marginLeft='4px';gBtn.textContent='🌐 GOOGLE';gBtn.onclick=function(){openGoogleImages(p.n)};row.appendChild(gBtn);wrap.appendChild(row);});});}
-function refreshAllViews(){renderBiz();renderProds();renderCatProds();renderCatList();renderGallery();renderOwnerProdUploadList();renderSalesDashboard();renderExpenses();renderRecords();}
+function refreshAllViews(){renderBiz();renderProds();renderCatProds();renderCatList();renderGallery();renderOwnerProdUploadList();renderSalesDashboard();renderExpenses();renderRecords();renderReports();}
 function renderBiz(){var wrap=el('plist');if(!wrap)return;wrap.innerHTML='';businesses.forEach(function(b){var head=document.createElement('div');head.style.gridColumn='1 / -1';head.style.background='#071A0B';head.style.color='#fff';head.style.padding='10px';head.style.borderRadius='12px';head.style.fontWeight='900';head.textContent=(b.id===2?'🌾 ':b.id===3?'🐄 ':'🍲 ')+b.name+' - '+b.prods.length+' bidhaa';wrap.appendChild(head);b.prods.forEach(function(p){wrap.appendChild(prodCardEl(p))});});var wrap2=el('plist2');if(wrap2){wrap2.innerHTML='';businesses.forEach(function(b){b.prods.forEach(function(p){wrap2.appendChild(prodCardEl(p))})})}renderCatList();}
 function renderProds(){var q=(el('q')?el('q').value:'').toLowerCase();var wrap2=el('plist2');if(!wrap2)return;wrap2.innerHTML='';var found=0;businesses.forEach(function(b){b.prods.forEach(function(p){if(q&&p.n.toLowerCase().indexOf(q)<0)return;found++;wrap2.appendChild(prodCardEl(p))})});var sc=el('shopCount');if(sc)sc.textContent='Bidhaa zilizopatikana: '+found;var wrap=el('plist');if(wrap){wrap.innerHTML='';businesses.forEach(function(b){b.prods.forEach(function(p){if(q&&p.n.toLowerCase().indexOf(q)<0)return;wrap.appendChild(prodCardEl(p))})})}}
 function addToCart(name){var found=null;businesses.forEach(function(b){b.prods.forEach(function(p){if(p.n===name)found=p})});if(!found)return;var ex=null;for(var i=0;i<cart.length;i++){if(cart[i].n===name)ex=cart[i]}if(ex)ex.qty++;else cart.push({n:name,p:found.p,qty:1,unit:found.unit});var total=0;for(var j=0;j<cart.length;j++){total+=cart[j].qty}el('cc').textContent=total;alert(name+' Imeongezwa Kikapu');renderCart()}
@@ -209,6 +262,63 @@ function onReg(){var r=el('cReg').value;var d=el('cDist');d.innerHTML='';var def
 function onDist(){var d=el('cDist').value;var w=el('cWard');w.innerHTML='';var def=document.createElement('option');def.value='';def.textContent='-- Chagua Kata --';w.appendChild(def);(getW(d)||[]).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;w.appendChild(o)})}
 function onEmpReg(){var r=el('eReg').value;var d=el('eDist');d.innerHTML='';var def=document.createElement('option');def.value='';def.textContent='-- Chagua Wilaya --';d.appendChild(def);(TZ[r]||[]).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;d.appendChild(o)})}
 function onEmpDist(){var d=el('eDist').value;var w=el('eWard');w.innerHTML='';var def=document.createElement('option');def.value='';def.textContent='-- Chagua Kata --';w.appendChild(def);(getW(d)||[]).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;w.appendChild(o)})}
+// ===== RIPOTI =====
+function onRepType(){var t=el('repType').value;if(t==='MAUZO'&&!el('repMsg').value){fillReportSales();}if(t==='HITAJI MZIGO'&&!el('repMsg').value){fillReportNeed();}}
+function fillReportSales(){var today=tStr();var tot=0,cnt=0;allSales.forEach(function(s){if(s.date===today){tot+=s.total;cnt++;}});el('repType').value='MAUZO';el('repTo').value='MMILIKI';el('repTitle').value='Ripoti ya Mauzo - '+today;el('repMsg').value='Habari Mmiliki,\n\nRipoti ya mauzo ya leo ('+today+'):\n- Oda zilizotumwa: '+cnt+'\n- Jumla ya mauzo: '+fmt(tot)+'\n\nNimeuza vizuri leo. Asante.\n\n- '+(cur?cur.n:'');el('repAmount').value=tot;}
+function fillReportNeed(){el('repType').value='HITAJI MZIGO';el('repTo').value='STORE MANAGER';el('repTitle').value='Hitaji Mzigo Dukani - '+tStr();var low=[];businesses.forEach(function(b){b.prods.forEach(function(p){if(p.q<=10)low.push(p.n+' - Zimebaki '+p.q+' '+p.unit);});});el('repMsg').value='Habari Store Manager,\n\nNaomba mzigo dukani, bidhaa hizi zinaisha:\n'+(low.length?low.join('\n'):'- Hakuna bidhaa iliyo chini ya 10, lakini naomba ulete mzigo zaidi')+'\n\nTafadhali ulete haraka ili wateja wasikose.\n\n- '+(cur?cur.n:'');}
+function sendReport(){
+  if(!cur||role==='MTEJA'||role===''){alert('Kutuma ripoti ni Mfanyakazi / Mmiliki TU!');return;}
+  var to=el('repTo').value, type=el('repType').value, title=el('repTitle').value.trim(), msg=el('repMsg').value.trim(), amt=parseInt(el('repAmount').value)||0;
+  if(type==='MAAGIZO'&&role!=='MMILIKI'){alert('Maagizo kwa wafanyakazi ni Mmiliki TU!');return;}
+  if(!title||!msg){alert('Jaza Kichwa na Ujumbe wa Ripoti');return;}
+  var staff=getStaffInfo();
+  var rep={to:to,type:type,title:title,msg:msg,amount:amt,from:staff.name,fromRole:role,fromPhone:staff.phone,fromOfficeId:staff.officeId,date:tStr(),time:new Date().toLocaleString('sw-TZ'),read:false};
+  reports.unshift(rep);
+  addNotif('📋 RIPOTI MPYA KWA '+to,'Kutoka: '+staff.name+' ('+role+') - '+title+' - '+msg.slice(0,100),'report');
+  saveAuto();renderReports();
+  el('repTitle').value='';el('repMsg').value='';el('repAmount').value='';
+  el('repMsgOut').textContent='✅ Ripoti imetumwa kwa '+to+'!';
+  alert('✅ Ripoti imetumwa kwa '+to+'! Ataipata kwenye Dashboard yake.');
+}
+function renderReports(){
+  var hint=el('reportHint');if(hint){
+    if(role==='MUUZAJI')hint.textContent='Wewe ni MUUZAJI - Tuma ripoti kwa MMILIKI (mauzo), STORE MANAGER (hitaji mzigo), CASHIER (pesa).';
+    else if(role==='CASHIER')hint.textContent='Wewe ni CASHIER - Tuma ripoti ya pesa kwa MMILIKI.';
+    else if(role==='STORE MANAGER')hint.textContent='Wewe ni STORE MANAGER - Tuma ripoti kwa MMILIKI na MUUZAJI.';
+    else if(role==='MMILIKI')hint.textContent='Wewe ni MMILIKI - Unaweza kutuma MAAGIZO kwa WAFANYAKAZI WOTE. Pia unapokea ripoti zote.';
+    else if(role==='MANAGER')hint.textContent='Wewe ni MANAGER - Tuma ripoti kwa MMILIKI na wafanyakazi.';
+    else hint.textContent='Ingia kama Mfanyakazi ili utume ripoti.';
+  }
+  var inbox=el('repInbox'), outbox=el('repOutbox');if(!inbox||!outbox)return;
+  inbox.innerHTML='';outbox.innerHTML='';
+  var inCount=0, outCount=0;
+  reports.forEach(function(r){
+    var isMineOut = (r.from===cur.n);
+    var isMineIn = (r.to===role || r.to==='WAFANYAKAZI WOTE');
+    if(isMineIn && !isMineOut){
+      inCount++;
+      var d=document.createElement('div');d.className='report-item'+(r.type==='HITAJI MZIGO'?' need':r.type==='PESA'?' money':r.type==='TATIZO'?' urgent':'');
+      d.innerHTML='<b>'+r.title+'</b><br><small>Kutoka: '+r.from+' ('+r.fromRole+' - '+r.fromOfficeId+') | '+r.date+' '+r.time+' | Aina: '+r.type+(r.amount?' | Kiasi: '+fmt(r.amount):'')+'</small><br>'+r.msg.replace(/\n/g,'<br>');
+      var btn=document.createElement('button');btn.className='btn g';btn.style.width='auto';btn.style.padding='8px 12px';btn.style.fontSize='12px';btn.textContent='✅ NIMEPOKEA - NIMESOMA';
+      btn.onclick=function(){r.read=true;saveAuto();renderReports();alert('Umesoma ripoti hii');};
+      if(!r.read){var nr=document.createElement('div');nr.style.color='#FF3B30';nr.style.fontWeight='900';nr.style.fontSize='12px';nr.textContent='● MPYA - HUJASOMA';d.appendChild(nr);}
+      d.appendChild(btn);inbox.appendChild(d);
+    }
+    if(isMineOut){
+      outCount++;
+      var d2=document.createElement('div');d2.className='report-item';
+      d2.innerHTML='<b>'+r.title+'</b> → Kwa: <b>'+r.to+'</b><br><small>'+r.date+' '+r.time+' | Aina: '+r.type+(r.amount?' | Kiasi: '+fmt(r.amount):'')+' | '+(r.read?'✅ Amesoma':'⏳ Hajasoma bado')+'</small><br>'+r.msg.replace(/\n/g,'<br>');
+      outbox.appendChild(d2);
+    }
+  });
+  if(!inCount)inbox.innerHTML='<p>Hakuna ripoti uliyopokea bado</p>';
+  if(!outCount)outbox.innerHTML='<p>Hujatuma ripoti bado</p>';
+  // Mmiliki anaona ripoti zote kama inbox pia
+  if(role==='MMILIKI'){
+    var allWrap=document.createElement('div');allWrap.innerHTML='<h4>📋 RIPOTI ZOTE KWA MMILIKI</h4>';
+    // tayari inbox inaonyesha zile za MMILIKI, hakuna haja ya kurudia
+  }
+}
 function buildReceiptText(order,staff){
   var txt='';
   txt+='🧾 *MANDWANGA BUSINESS HUB*\n';
@@ -232,39 +342,69 @@ function buildReceiptText(order,staff){
   txt+='Jina: '+staff.name+' ('+staff.role+')\n';
   txt+='Simu: '+staff.phone+'\n';
   txt+='ID Namba ya Ofisi: '+staff.officeId+'\n';
+  txt+='Sahihi: ✍️ Imewekwa Kielektroniki na '+staff.name+'\n';
   txt+='--------------------------------\n';
   txt+='ASANTE - KARIBU TENA MANDWANGA! 🙏❤️';
   return txt;
+}
+var _signingOrderIndex=-1,_sigDrawing=false,_sigCtx=null;
+function openSigModal(orderIndex){
+  if(!(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')){alert('Kuweka sahihi ni Mfanyakazi / Mmiliki TU!');return;}
+  _signingOrderIndex=orderIndex;
+  var ord=allSales[orderIndex];
+  var staff=getStaffInfo();
+  el('sigModalInfo').innerHTML='Mteja: <b>'+ord.cust+'</b><br>Jumla: <b>'+fmt(ord.total)+'</b><br>Anayeweka sahihi: <b>'+staff.name+'</b> ('+staff.officeId+')';
+  el('sigModal').style.display='block';
+  setTimeout(function(){var c=el('sigCanvas');_sigCtx=c.getContext('2d');_sigCtx.lineWidth=3;_sigCtx.lineCap='round';_sigCtx.strokeStyle='#000';_sigCtx.clearRect(0,0,c.width,c.height);_sigCtx.font='24px Arial';_sigCtx.fillStyle='#ccc';_sigCtx.fillText('Andika sahihi hapa...',20,90);},100);
+  setupSigPad();
+}
+function setupSigPad(){
+  var c=el('sigCanvas');
+  function getPos(e){var r=c.getBoundingClientRect();var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;var y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;return {x:x*(c.width/r.width),y:y*(c.height/r.height)};}
+  function start(e){e.preventDefault();_sigDrawing=true;var p=getPos(e);_sigCtx.beginPath();_sigCtx.moveTo(p.x,p.y);}
+  function move(e){if(!_sigDrawing)return;e.preventDefault();var p=getPos(e);_sigCtx.lineTo(p.x,p.y);_sigCtx.stroke();}
+  function end(e){_sigDrawing=false;}
+  c.onmousedown=start;c.onmousemove=move;c.onmouseup=end;c.onmouseleave=end;
+  c.ontouchstart=start;c.ontouchmove=move;c.ontouchend=end;
+}
+function clearSigPad(){var c=el('sigCanvas');var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.font='24px Arial';ctx.fillStyle='#ccc';ctx.fillText('Andika sahihi hapa...',20,90);}
+function closeSigModal(){el('sigModal').style.display='none';_signingOrderIndex=-1;}
+function saveSigPad(){
+  if(_signingOrderIndex<0){alert('Hakuna Oda iliyochaguliwa');return;}
+  var c=el('sigCanvas');var data=c.toDataURL('image/png');
+  var staff=getStaffInfo();var ord=allSales[_signingOrderIndex];
+  ord.signed=true;ord.status='IMESHA SAHIHIWA';ord.signedBy=staff.name;ord.signedPhone=staff.phone;ord.signedOfficeId=staff.officeId;ord.signedRole=staff.role;ord.signedTime=new Date().toLocaleString('sw-TZ');ord.signedSignature=data;
+  ord.by=staff.name;ord.byPhone=staff.phone;ord.byOfficeId=staff.officeId;ord.byRole=staff.role;
+  saveAuto();renderStaffOrders();renderRecords();closeSigModal();
+  alert('✅ Sahihi yako imewekwa! Sasa unaweza kupakua risiti na kuituma WhatsApp.');
+}
+function signReceipt(orderIndex){openSigModal(orderIndex);}
+function viewSignedReceipt(orderIndex){
+  if(!(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')){alert('Kupakua risiti ni Mfanyakazi / Mmiliki TU!');return;}
+  var ord=allSales[orderIndex];
+  if(!ord.signed){alert('Weka sahihi kwanza ndipo upakue risiti!');return;}
+  var staff={name:ord.signedBy,phone:ord.signedPhone,officeId:ord.signedOfficeId,role:ord.signedRole};
+  var msg=buildReceiptText(ord,staff);
+  var sigImg=ord.signedSignature?'<br><b>SAHIHI YA KIELEKTRONIKI:</b><br><img src="'+ord.signedSignature+'" style="width:250px;height:110px;border:2px solid #000;background:#fff"><br><small>'+staff.name+' - '+staff.officeId+'</small>':'';
+  var html='<html><head><meta charset="UTF-8"><title>Risiti - '+ord.cust+'</title></head><body style="font-family:Arial;padding:16px;max-width:600px;margin:auto"><h2 style="text-align:center">MANDWANGA BUSINESS HUB</h2><img src="https://mandwanga.github.io/Mandwanga/profile.jpg" style="width:140px;height:90px;object-fit:contain;display:block;margin:auto"><pre style="white-space:pre-wrap;font-family:Arial;font-size:14px">'+msg+'</pre>'+sigImg+'<br><br><button onclick="window.print()" style="width:100%;padding:14px;background:#00C853;color:#fff;border:0;border-radius:12px;font-weight:900">🖨️ CHAPISHA / PAKUA RISITI</button></body></html>';
+  var blob=new Blob([html],{type:'text/html'});var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='Risiti-'+ord.cust.replace(/\s+/g,'-')+'-'+ord.date+'.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  alert('✅ Risiti imepakuliwa! Angalia kwenye Downloads yako.');
 }
 function sendReceiptWhatsApp(order){
   if(!(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')){alert('Kutuma risiti WhatsApp ni Mfanyakazi / Mmiliki TU!');return;}
   if(!order.signed){alert('Weka sahihi kwanza ndipo utume risiti WhatsApp!');return;}
   var staff={name:order.signedBy,phone:order.signedPhone,officeId:order.signedOfficeId,role:order.signedRole};
   var msg=buildReceiptText(order,staff);
-  var waNum='255'+order.phone.replace(/^0/,'').replace(/[^0-9]/g,'');
+  msg+='\n\n✍️ Sahihi ya kielektroniki imewekwa na '+staff.name+' ('+staff.officeId+')';
+  var waNum='255'+String(order.phone||'').replace(/^0/,'').replace(/[^0-9]/g,'');
   if(waNum.length<12){alert('Namba ya simu ya mteja sio sahihi: '+order.phone);return;}
-  window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank');
-  alert('✅ Risiti imetumwa WhatsApp kwa '+order.cust+' - '+order.phone);
-}
-function signReceipt(orderIndex){
-  if(!(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')){alert('Kuweka sahihi ni Mfanyakazi / Mmiliki TU! Mteja hawezi.');return;}
-  var staff=getStaffInfo();
-  if(!confirm('Umehakika unataka kuweka sahihi yako kwenye risiti hii?\n\nJina: '+staff.name+'\nID: '+staff.officeId+'\nBaada ya hapo risiti itakuwa tayari kutumwa WhatsApp.'))return;
-  var ord=allSales[orderIndex];
-  ord.signed=true;ord.status='IMESHA SAHIHIWA';ord.signedBy=staff.name;ord.signedPhone=staff.phone;ord.signedOfficeId=staff.officeId;ord.signedRole=staff.role;ord.signedTime=new Date().toLocaleString('sw-TZ');
-  ord.by=staff.name;ord.byPhone=staff.phone;ord.byOfficeId=staff.officeId;ord.byRole=staff.role;
-  saveAuto();renderStaffOrders();renderRecords();
-  alert('✅ Umewaka sahihi! Sasa unaweza kupakua risiti na kuituma WhatsApp kwa mteja.');
-  viewSignedReceipt(orderIndex);
-}
-function viewSignedReceipt(orderIndex){
-  if(!(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER')){alert('Kupakua risiti ni Mfanyakazi / Mmiliki TU! Mteja hawezi.');return;}
-  var ord=allSales[orderIndex];
-  if(!ord.signed){alert('Weka sahihi kwanza ndipo upakue risiti!');return;}
-  var staff={name:ord.signedBy,phone:ord.signedPhone,officeId:ord.signedOfficeId,role:ord.signedRole};
-  var msg=buildReceiptText(ord,staff);
-  var w=window.open('','_blank');
-  w.document.write('<html><head><title>Risiti - '+ord.cust+'</title></head><body style="font-family:Arial;padding:16px"><h2>MANDWANGA BUSINESS HUB</h2><img src="https://mandwanga.github.io/Mandwanga/profile.jpg" style="width:140px;height:90px;object-fit:contain"><pre style="white-space:pre-wrap;font-family:Arial">'+msg+'</pre><br><button onclick="window.print()">🖨️ CHAPISHA / PAKUA RISITI</button></body></html>');
+  var link='https://wa.me/'+waNum+'?text='+encodeURIComponent(msg);
+  var a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  alert('✅ Inafungua WhatsApp ya '+order.cust+' - Bonyeza SEND ili risiti imfikie!');
 }
 function checkout(){
   if(!cart.length){alert('Kikapu Kiko Tupu');return}
@@ -274,10 +414,10 @@ function checkout(){
   var tot=0;cart.forEach(function(c){tot+=c.p*c.qty});
   var payTxt=selectedPay.name+' - '+selectedPay.number;
   var locFull=(el('cReg').value||'-')+', Wilaya: '+(el('cDist').value||'-')+', Kata: '+(el('cWard').value||'-')+', Kijiji/Mtaa: '+(el('cVill').value||'-');
-  var staff=getStaffInfo();
-  var o={msg:cart.map(function(c){return c.qty+' x '+c.n}).join(', '),cust:name,phone:phone,total:tot,pay:payTxt,tx:el('otx').value||'-',loc:locFull,reg:el('cReg').value,dist:el('cDist').value,ward:el('cWard').value,vill:el('cVill').value,date:tStr(),time:new Date().toLocaleString('sw-TZ'),biz:'MANDWANGA',by:'',byPhone:'',byOfficeId:'',byRole:'',custPhone:phone,items:JSON.parse(JSON.stringify(cart)),status:'INASUBIRI SAHIHI',signed:false,signedBy:'',signedPhone:'',signedOfficeId:'',signedRole:'',signedTime:''};
+  var o={msg:cart.map(function(c){return c.qty+' x '+c.n}).join(', '),cust:name,phone:phone,total:tot,pay:payTxt,tx:el('otx').value||'-',loc:locFull,reg:el('cReg').value,dist:el('cDist').value,ward:el('cWard').value,vill:el('cVill').value,date:tStr(),time:new Date().toLocaleString('sw-TZ'),biz:'MANDWANGA',by:'',byPhone:'',byOfficeId:'',byRole:'',custPhone:phone,items:JSON.parse(JSON.stringify(cart)),status:'INASUBIRI SAHIHI',signed:false,signedBy:'',signedPhone:'',signedOfficeId:'',signedRole:'',signedTime:'',signedSignature:''};
   allSales.push(o);
   var orderIndex=allSales.length-1;
+  var staff=getStaffInfo();
   addNotif('🛒 ODA MPYA IMETUMWA!','Mteja: '+name+' - '+o.msg+' - Jumla: '+fmt(tot)+' - Malipo: '+payTxt+' - Simu: '+phone+' - INASUBIRI SAHIHI','order');
   checkLowStock();
   el('recArea').innerHTML='';
@@ -307,7 +447,7 @@ function setRecordDateToday(){el('recordDate').value=tStr();renderRecords();}
 function setRecordDateYesterday(){var d=new Date();d.setDate(d.getDate()-1);el('recordDate').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);renderRecords();}
 function showAllRecords(){el('recordDate').value='';renderRecords();}
 function renderRecords(){var date=el('recordDate')?el('recordDate').value:'';if(el('recordDate')&&!date)el('recordDate').value=tStr(),date=tStr();var ords=allSales.filter(function(s){return !date||s.date===date});var exps=expenses.filter(function(e){return !date||e.date===date});var emps=employees.filter(function(e){return !date||e.date===date});var custs=customers.filter(function(c){return !date||c.date===date});var sTot=0;ords.forEach(function(o){sTot+=o.total});var eTot=0;exps.forEach(function(e){eTot+=e.amount});var sum=el('recordSummary');if(sum)sum.innerHTML='📅 Tarehe: '+(date||'ZOTE')+' | Mauzo: '+fmt(sTot)+' | Matumizi: '+fmt(eTot)+' | Faida: '+fmt(sTot-eTot)+' | Oda: '+ords.length+' | Wafanyakazi wapya: '+emps.length+' | Wateja wapya: '+custs.length;var oW=el('recordOrders');if(oW){oW.innerHTML='';ords.forEach(function(o){var row=document.createElement('div');row.className='it';var l=document.createElement('div');var b=document.createElement('b');b.textContent=o.msg;l.appendChild(b);l.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent=o.cust+' - '+o.date+' - '+o.pay+' - Aliyetoa: '+(o.by||'-')+' ('+(o.byOfficeId||'-')+') - '+(o.signed?'✅ IMESHA SAHIHIWA':'⏳ INASUBIRI SAHIHI');l.appendChild(sm);var r=document.createElement('b');r.textContent=fmt(o.total);row.appendChild(l);row.appendChild(r);oW.appendChild(row);});if(!ords.length)oW.innerHTML='<p>Hakuna Oda siku hii</p>'}var eW=el('recordExpenses');if(eW){eW.innerHTML='';exps.forEach(function(e){var row=document.createElement('div');row.className='it';var l=document.createElement('div');var b=document.createElement('b');b.textContent=e.desc;l.appendChild(b);l.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent=e.cat+' - '+e.date;l.appendChild(sm);var r=document.createElement('b');r.textContent=fmt(e.amount);row.appendChild(l);row.appendChild(r);eW.appendChild(row);});if(!exps.length)eW.innerHTML='<p>Hakuna Matumizi siku hii</p>'}var emW=el('recordEmployees');if(emW){emW.innerHTML='';emps.forEach(function(e){var row=document.createElement('div');row.className='it';var l=document.createElement('div');var b=document.createElement('b');b.textContent=e.name+' - '+e.role+' - ID: '+(e.officeId||'-');l.appendChild(b);l.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent='Simu: '+e.phone+' - Tarehe: '+e.date+' - '+(e.reg||'')+' / '+(e.dist||'')+' / '+(e.ward||'');l.appendChild(sm);row.appendChild(l);emW.appendChild(row);});if(!emps.length)emW.innerHTML='<p>Hakuna mfanyakazi siku hii</p>'}var cW=el('recordCustomers');if(cW){cW.innerHTML='';custs.forEach(function(c){var row=document.createElement('div');row.className='it';var l=document.createElement('div');var b=document.createElement('b');b.textContent=c.n;l.appendChild(b);l.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent='Simu: '+c.ph+' - Tarehe: '+c.date;l.appendChild(sm);row.appendChild(l);cW.appendChild(row);});if(!custs.length)cW.innerHTML='<p>Hakuna mteja siku hii</p>'}}
-function renderDash(){if(!cur){el('dashTitle').textContent='DASHBOARD - Ingia Kwanza';return}el('dashTitle').textContent='DASHBOARD YA '+role+' - '+cur.n;el('dashInfo').textContent=cur.n+' - '+cur.ph+' - Tarehe: '+tStr();el('dashPerm').textContent=role==='MMILIKI'?'Wewe ni MMILIKI - Unaona YOTE':'Wewe ni '+role;el('dashOwner').classList.toggle('hidden',!(role==='MMILIKI'||role==='MANAGER'));el('dashSeller').classList.toggle('hidden',!(role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER'));el('dashCust').classList.toggle('hidden',role!=='MTEJA');if(role==='MTEJA')el('custWelcome').textContent='Karibu '+cur.n;var isOwner=role==='MMILIKI';if(el('dashSalesExpenses'))el('dashSalesExpenses').classList.toggle('hidden',!isOwner);if(el('dashRecords'))el('dashRecords').classList.toggle('hidden',!isOwner);renderStaffOrders();renderEmpList();if(isOwner)renderOwner();loadProdForPrice();if(isOwner){loadUpProdSelect();renderPayList();renderGallery();renderOwnerProdUploadList()}renderSalesDashboard();renderExpenses();renderRecords();refreshAllViews();updateNotifBadge();checkLowStock();}
+function renderDash(){if(!cur){el('dashTitle').textContent='DASHBOARD - Ingia Kwanza';return}el('dashTitle').textContent='DASHBOARD YA '+role+' - '+cur.n;el('dashInfo').textContent=cur.n+' - '+cur.ph+' - Tarehe: '+tStr();el('dashPerm').textContent=role==='MMILIKI'?'Wewe ni MMILIKI - Unaona YOTE':'Wewe ni '+role;el('dashOwner').classList.toggle('hidden',!(role==='MMILIKI'||role==='MANAGER'));el('dashSeller').classList.toggle('hidden',!(role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER'));el('dashCust').classList.toggle('hidden',role!=='MTEJA');if(role==='MTEJA')el('custWelcome').textContent='Karibu '+cur.n;var isOwner=role==='MMILIKI';if(el('dashSalesExpenses'))el('dashSalesExpenses').classList.toggle('hidden',!isOwner);if(el('dashRecords'))el('dashRecords').classList.toggle('hidden',!isOwner);var repSec=el('reportSection');if(repSec)repSec.style.display=(role==='MTEJA'||role==='')?'none':'block';renderStaffOrders();renderEmpList();renderReports();if(isOwner)renderOwner();loadProdForPrice();if(isOwner){loadUpProdSelect();renderPayList();renderGallery();renderOwnerProdUploadList()}renderSalesDashboard();renderExpenses();renderRecords();refreshAllViews();updateNotifBadge();checkLowStock();}
 function renderStaffOrders(){var e=el('allOrdersForStaff');if(!e)return;e.innerHTML='';allSales.forEach(function(s,i){var row=document.createElement('div');row.className='it';var left=document.createElement('div');var bb=document.createElement('b');bb.textContent=s.msg;left.appendChild(bb);left.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent=s.cust+' - '+s.date+' - '+s.loc+' - '+s.pay+' - '+(s.signed?'✅ IMESHA SAHIHIWA na '+(s.signedBy||'-')+' ('+(s.signedOfficeId||'-')+')':'⏳ INASUBIRI SAHIHI');left.appendChild(sm);row.appendChild(left);var right=document.createElement('div');var b2=document.createElement('b');b2.textContent=fmt(s.total);right.appendChild(b2);right.appendChild(document.createElement('br'));if(role==='MMILIKI'||role==='MANAGER'||role==='MUUZAJI'||role==='CASHIER'||role==='STORE MANAGER'){if(!s.signed){var signBtn=document.createElement('button');signBtn.className='btn g';signBtn.style.width='auto';signBtn.style.padding='6px 10px';signBtn.style.fontSize='11px';signBtn.textContent='✍️ WEKA SAHIHI';signBtn.setAttribute('data-i',i);signBtn.onclick=function(){signReceipt(parseInt(this.getAttribute('data-i')))};right.appendChild(signBtn);}else{var dlBtn=document.createElement('button');dlBtn.className='btn';dlBtn.style.background='#071A0B';dlBtn.style.color='#fff';dlBtn.style.width='auto';dlBtn.style.padding='6px 10px';dlBtn.style.fontSize='11px';dlBtn.textContent='📥 PAKUA RISITI';dlBtn.setAttribute('data-i',i);dlBtn.onclick=function(){viewSignedReceipt(parseInt(this.getAttribute('data-i')))};right.appendChild(dlBtn);var waBtnS=document.createElement('button');waBtnS.className='btn';waBtnS.style.background='#25D366';waBtnS.style.color='#fff';waBtnS.style.width='auto';waBtnS.style.padding='6px 10px';waBtnS.style.fontSize='11px';waBtnS.textContent='📲 TUMA WHATSAPP';waBtnS.setAttribute('data-i',i);waBtnS.onclick=function(){var ord=allSales[parseInt(this.getAttribute('data-i'))];sendReceiptWhatsApp(ord);};right.appendChild(waBtnS);}}if(role==='MMILIKI'){var del=document.createElement('button');del.className='btn r';del.style.width='auto';del.style.padding='6px 10px';del.style.fontSize='11px';del.textContent='FUTA ODA';del.setAttribute('data-i',i);del.onclick=function(){deleteOrder(parseInt(this.getAttribute('data-i')))};right.appendChild(del);}row.appendChild(right);e.appendChild(row);});if(!allSales.length){e.textContent='Hakuna Oda Bado'}}
 function deleteOrder(i){if(role!=='MMILIKI'){alert('Kufuta Oda ni Mmiliki tu!');return}if(!confirm('Una uhakika unataka kufuta Oda hii?'))return;var o=allSales[i];allSales.splice(i,1);addNotif('🗑️ ODA IMEFUTWA','Oda ya '+o.cust+' - '+o.msg+' - '+fmt(o.total),'order');renderStaffOrders();renderDash();saveAuto();alert('Oda imefutwa!');}
 function renderEmpList(){var wrap=el('empList');if(!wrap)return;wrap.innerHTML='<h4>Wafanyakazi - '+employees.length+'</h4>';employees.forEach(function(emp,i){if(emp.role==='MMILIKI'&&emp.name==='Fadhili Luambano'&&i===0){var row0=document.createElement('div');row0.className='it';var l0=document.createElement('div');var b0=document.createElement('b');b0.textContent=emp.name+' - MMILIKI - ID: '+(emp.officeId||'MB-001');l0.appendChild(b0);l0.appendChild(document.createElement('br'));var sm0=document.createElement('small');sm0.textContent='Simu: '+emp.phone+' | Mkoa: '+(emp.reg||'-')+' | Wilaya: '+(emp.dist||'-')+' | Kata: '+(emp.ward||'-')+' | Kijiji: '+(emp.vill||'-')+' | Tarehe: '+(emp.date||'-');l0.appendChild(sm0);row0.appendChild(l0);wrap.appendChild(row0);return;}var row=document.createElement('div');row.className='it';var left=document.createElement('div');var b=document.createElement('b');b.textContent=emp.name+' - '+emp.role+' - ID: '+(emp.officeId||'-');left.appendChild(b);left.appendChild(document.createElement('br'));var sm=document.createElement('small');sm.textContent='Simu: '+emp.phone+' | NIDA: '+(emp.idNum||'-')+' | Mkoa: '+(emp.reg||'-')+' | Wilaya: '+(emp.dist||'-')+' | Kata: '+(emp.ward||'-')+' | Kijiji: '+(emp.vill||'-')+' | 📅 Tarehe: '+(emp.date||'-');left.appendChild(sm);var btn=document.createElement('button');btn.className='btn r';btn.style.width='auto';btn.style.padding='6px 10px';btn.style.fontSize='11px';btn.textContent='FUTA MFANYAKAZI';btn.setAttribute('data-i',i);btn.onclick=function(){deleteEmp(parseInt(this.getAttribute('data-i')))};row.appendChild(left);row.appendChild(btn);wrap.appendChild(row);});}
@@ -315,9 +455,10 @@ function deleteEmp(i){if(role!=='MMILIKI'){alert('Mmiliki tu');return}var emp=em
 function renderOwner(){var tot=0;allSales.forEach(function(s){if(s.date===tStr())tot+=s.total});var box=el('ownerSalesOnly');if(box)box.style.display=canSeeSales()?'block':'none';el('oToday').textContent=fmt(tot);}
 function doZReport(){if(!canSeeSales()){alert('Mmiliki tu');return}var tot=0,expT=0;allSales.forEach(function(s){if(s.date===tStr())tot+=s.total});expenses.forEach(function(e){if(e.date===tStr())expT+=e.amount});var z=document.createElement('div');z.className='card';var h3=document.createElement('h3');h3.textContent='Z-REPORT - '+tStr();z.appendChild(h3);var p=document.createElement('p');p.innerHTML='Mauzo Leo: <b>'+fmt(tot)+'</b><br>Matumizi Leo: <b>'+fmt(expT)+'</b><br>Faida Leo: <b>'+fmt(tot-expT)+'</b>';z.appendChild(p);var btn=document.createElement('button');btn.className='btn g';btn.textContent='CHAPISHA';btn.onclick=function(){window.print()};z.appendChild(btn);el('zArea').innerHTML='';el('zArea').appendChild(z)}
 function regEmp(){var n=el('eN').value.trim(),p=el('eP').value.trim(),r=el('eR').value,pw=el('ePW').value||'1234';var idNum=el('eID').value.trim()||'-',reg=el('eReg').value,dist=el('eDist').value,ward=el('eWard').value,vill=el('eVill').value.trim()||'-';if(!n||!p){alert('Jaza Jina na Simu');return}if(!reg||!dist||!ward){alert('Chagua Mkoa, Wilaya na Kata ya mfanyakazi - Lazima!');return}var today=tStr();var nowTime=new Date().toLocaleString('sw-TZ');var officeId='MF-'+String(employees.length+1).padStart(3,'0');employees.push({name:n,phone:p,role:r,password:pw,idNum:idNum,reg:reg,dist:dist,ward:ward,vill:vill,officeId:officeId,date:today,time:nowTime});addNotif('🎉 MFANYAKAZI MPYA AMESAJILIWA!','Mfanyakazi: '+n+' - Cheo: '+r+' - ID: '+officeId+' - Simu: '+p+' - '+reg+'/'+dist+'/'+ward+' - Tarehe: '+today,'join');var welcomeMsg='KARIBU SANA KWENYE MANDWANGA BUSINESS HUB!\n\nHongera '+n+'! Umechaguliwa kuwa '+r+' wetu.\n\nJina: '+n+'\nCheo: '+r+'\nSimu: '+p+'\nPassword: '+pw+'\nID ya Ofisi: '+officeId+'\nNIDA: '+idNum+'\nMkoa: '+reg+'\nWilaya: '+dist+'\nKata: '+ward+'\nKijiji: '+vill+'\nTarehe ya kusajiliwa: '+today+'\n\n- Fadhili Luambano, Mmiliki - 0622374391';var waNum='255'+p.replace(/^0/,'');window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(welcomeMsg),'_blank');renderEmpList();renderRecords();saveAuto();alert('Mfanyakazi Amesajiliwa! ID: '+officeId+' | Tarehe: '+today+' | '+reg+'/'+dist+'/'+ward);}
+function preview```js
 function previewNewProdImg(input){var f=input.files[0];if(!f)return;compressImage(f,function(compressed){_tempNewProdImg=compressed;var im=el('bpPrevImg');im.src=_tempNewProdImg;im.style.display='block';},1000,0.8);}
 function previewNewProdFromGoogle(){var url=el('bpGoogleUrl').value.trim();if(!url){alert('Kwanza fungua Google, copy link, paste hapa');return}_tempNewProdImg=url;var im=el('bpPrevImg');im.src=url;im.style.display='block';alert('Picha kutoka Google imewekwa');}
-function addProd2(){var n=el('bpN').value.trim();var p=parseInt(el('bpP').value)||0;var q=parseInt(el('bpQ').value)||0;var bid=parseInt(el('bpBiz').value);var unit=el('bpUnit')?el('bpUnit').value:'Piece';if(!n||!p){alert('Jaza Jina na Bei');return}if(!bid){alert('Chagua Kundi');return}var img=_tempNewProdImg||'';var catName='';businesses.forEach(function(b){if(b.id===bid){catName=b.name;if(!img)img=b.img;}});var newProd={n:n,p:p,unit:unit,q:q,img:img};var added=false;businesses.forEach(function(b){if(b.id===bid){b.prods.push(newProd);added=true}});if(!added){alert('Kundi halikupatikana');return}saveAuto();refreshAllViews();el('bpMsg').textContent='✅ Bidhaa imeongezwa! - '+n;el('bpN').value='';el('bpP').value='';el('bpQ').value='';el('bpFile').value='';if(el('bpGoogleUrl'))el('bpGoogleUrl').value='';_tempNewProdImg='';var prev=el('bpPrevImg');if(prev)prev.style.display='none';addNotif('🆕 BIDHAA MPYA IMEONGEZWA!','Bidhaa: '+n+' - '+fmt(p),'info');alert('Bidhaa Imeongezwa! - '+n);if(bid===2||bid===3){openCat(bid);}else{show('shop');}}
+function addProd2(){var n=el('bpN').value.trim();var p=parseInt(el('bpP').value)||0;var q=parseInt(el('bpQ').value)||0;var bid=parseInt(el('bpBiz').value);var unit=el('bpUnit')?el('bpUnit').value:'Piece';if(!n||!p){alert('Jaza Jina na Bei');return}if(!bid){alert('Chagua Kundi');return}var img=_tempNewProdImg||'';businesses.forEach(function(b){if(b.id===bid){if(!img)img=b.img;}});var newProd={n:n,p:p,unit:unit,q:q,img:img};var added=false;businesses.forEach(function(b){if(b.id===bid){b.prods.push(newProd);added=true}});if(!added){alert('Kundi halikupatikana');return}saveAuto();refreshAllViews();el('bpMsg').textContent='✅ Bidhaa imeongezwa! - '+n;el('bpN').value='';el('bpP').value='';el('bpQ').value='';el('bpFile').value='';if(el('bpGoogleUrl'))el('bpGoogleUrl').value='';_tempNewProdImg='';var prev=el('bpPrevImg');if(prev)prev.style.display='none';addNotif('🆕 BIDHAA MPYA IMEONGEZWA!','Bidhaa: '+n+' - '+fmt(p),'info');alert('Bidhaa Imeongezwa! - '+n);if(bid===2||bid===3){openCat(bid);}else{show('shop');}}
 function loadProdForPrice(){var sel=el('chProd');if(!sel)return;var bid=parseInt(el('chBiz').value);sel.innerHTML='';businesses.forEach(function(b){if(b.id===bid){b.prods.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.n+' - '+fmt(p.p)+' - Zipo '+p.q;sel.appendChild(o)})}});showCurPrice()}
 function showCurPrice(){var bid=parseInt(el('chBiz').value);var idx=parseInt(el('chProd').value||0);businesses.forEach(function(b){if(b.id===bid&&b.prods[idx]){el('curPriceShow').textContent=fmt(b.prods[idx].p);el('curQtyShow').textContent=b.prods[idx].q;el('newPrice').value=b.prods[idx].p;el('newQty').value=b.prods[idx].q;el('newUnit').value=b.prods[idx].unit||'Debe';el('oldPrice').value=b.prods[idx].p}})}
 function changePrice(){if(!canUpload()){alert('Mmiliki tu');return}var bid=parseInt(el('chBiz').value);var idx=parseInt(el('chProd').value||0);var np2=parseInt(el('newPrice').value)||0;var nq=parseInt(el('newQty').value)||0;businesses.forEach(function(b){if(b.id===bid&&b.prods[idx]){b.prods[idx].p=np2;b.prods[idx].q=nq;b.prods[idx].unit=el('newUnit').value}});el('priceMsg').textContent='Bei Imebadilishwa!';refreshAllViews();saveAuto();checkLowStock()}
@@ -327,10 +468,10 @@ function loadUpProdSelect(){var sel=el('upProdSelect');if(!sel)return;sel.innerH
 function showUpProdImg(){var name=el('upProdSelect').value;_tempUpProd=name;businesses.forEach(function(b){b.prods.forEach(function(p){if(p.n===name){el('upProdName').textContent=name;var curImg=el('upCurrentImg');curImg.src=p.img;curImg.style.display='block'}})})}
 function previewUpImg(input){if(role!=='MMILIKI'){alert('Ku-upload picha ni MMILIKI TU!');input.value='';return}var f=input.files[0];if(!f)return;compressImage(f,function(compressed){_tempUpImg=compressed;var im=el('upNewImg');im.src=_tempUpImg;im.style.display='block'},1000,0.8)}
 function saveUpImg(){if(role!=='MMILIKI'){alert('Mmiliki tu');return}if(!_tempUpImg){alert('Chagua picha kwanza!');return}var name=el('upProdSelect').value;businesses.forEach(function(b){b.prods.forEach(function(p){if(p.n===name){p.img=_tempUpImg}})});el('upMsg').textContent='Picha Imebadilishwa! - '+name;el('upCurrentImg').src=_tempUpImg;_tempUpImg='';el('upFile').value='';refreshAllViews();saveAuto();alert('Picha ya '+name+' Imebadilika!')}
-function saveLocalOnly(){var data={businesses:businesses,employees:employees,customers:customers,allSales:allSales,expenses:expenses,payMethods:payMethods,gallery:gallery,notifications:notifications};try{localStorage.setItem('mandwanga_data_v2',JSON.stringify(data))}catch(e){}}
+function saveLocalOnly(){var data={businesses:businesses,employees:employees,customers:customers,allSales:allSales,expenses:expenses,payMethods:payMethods,gallery:gallery,notifications:notifications,reports:reports};try{localStorage.setItem('mandwanga_data_v2',JSON.stringify(data))}catch(e){}}
 function saveAuto(){saveLocalOnly();saveToCloud();}
-function loadAuto(){if(!localStorage.getItem('mandwanga_v2')){localStorage.removeItem('mandwanga_data');localStorage.setItem('mandwanga_v2','1');return;}try{var l=localStorage.getItem('mandwanga_data_v2');if(l){var d=JSON.parse(l);if(d.businesses)businesses=d.businesses;if(d.employees)employees=d.employees;if(d.customers)customers=d.customers;if(d.allSales)allSales=d.allSales;if(d.expenses)expenses=d.expenses;if(d.payMethods&&d.payMethods.length)payMethods=d.payMethods;if(d.gallery&&d.gallery.length)gallery=d.gallery;if(d.notifications)notifications=d.notifications}}catch(e){}}
-loadAuto();renderBiz();renderCart();initLoc();renderPayMethods();renderGallery();renderCatList();updateNotifBadge();checkLowStock();initCloud();renderSalesDashboard();renderExpenses();renderRecords();
+function loadAuto(){if(!localStorage.getItem('mandwanga_v2')){localStorage.removeItem('mandwanga_data');localStorage.setItem('mandwanga_v2','1');return;}try{var l=localStorage.getItem('mandwanga_data_v2');if(l){var d=JSON.parse(l);if(d.businesses)businesses=d.businesses;if(d.employees)employees=d.employees;if(d.customers)customers=d.customers;if(d.allSales)allSales=d.allSales;if(d.expenses)expenses=d.expenses;if(d.payMethods&&d.payMethods.length)payMethods=d.payMethods;if(d.gallery&&d.gallery.length)gallery=d.gallery;if(d.notifications)notifications=d.notifications;if(d.reports)reports=d.reports;}}catch(e){}}
+loadAuto();renderBiz();renderCart();initLoc();renderPayMethods();renderGallery();renderCatList();updateNotifBadge();checkLowStock();initCloud();renderSalesDashboard();renderExpenses();renderRecords();renderReports();
 window.addEventListener('load',function(){var params=new URLSearchParams(window.location.search);if(params.get('page')==='login'){var sp=el('splash');if(sp)sp.style.display='none';show('login');}});
 setInterval(function(){checkLowStock()},60000);
 </script>
